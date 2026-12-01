@@ -16,7 +16,7 @@
   "OS": [
     {
       "Platform": "mac",
-      "MinimumVersion": "13"
+      "MinimumVersion": "13.5"
     }
   ],
   "Nodejs": {

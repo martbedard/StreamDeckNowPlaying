@@ -10,6 +10,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { createCanvas } from "@napi-rs/canvas";
 import { WebSocketServer, type WebSocket } from "ws";
+import { AppleMusicProvider } from "../src/providers/AppleMusicProvider.ts";
 import { renderSeamTest, splitPanels } from "../src/rendering/NowPlayingRenderer.ts";
 
 const exec = promisify(execFile);
@@ -135,6 +136,23 @@ end run
   send("willDisappear", "left");
   send("willDisappear", "right-after-page");
   socket!.close();
-  const status = await Promise.race([closed, delay(3000, ["timeout"])]);
+  const status = await Promise.race([closed, delay(3000, ["timeout"], { ref: false })]);
   assert.equal(status[0], 0, "Packaged process should exit when the host disconnects.");
+});
+
+test("a running AppleScript subprocess can be cancelled without waiting for the script", { timeout: 10_000 }, async t => {
+  const workspace = await mkdtemp(join(tmpdir(), "StreamDeckNowPlayingCancel-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const fixture = join(workspace, "wait.applescript");
+  await writeFile(fixture, 'on run argv\n  delay 9\n  return "{}"\nend run\n');
+  const controller = new AbortController();
+  const provider = new AppleMusicProvider(fixture);
+  const started = performance.now();
+  const reading = provider.read(controller.signal);
+  const pending = Symbol("pending");
+  assert.equal(await Promise.race([reading, delay(150, pending)]), pending);
+  controller.abort();
+  const snapshot = await reading;
+  assert.equal(snapshot.state, "unavailable");
+  assert.ok(performance.now() - started < 3000, "Cancelling should return before the configured process timeout.");
 });

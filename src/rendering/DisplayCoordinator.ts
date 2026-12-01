@@ -115,7 +115,7 @@ export class DisplayCoordinator {
     this.#topologyChanged();
   }
 
-  wake(): void {
+  refresh(): void {
     this.#playback.refresh();
     this.#invalidate();
   }
@@ -252,8 +252,9 @@ export class DisplayCoordinator {
         frame = { key, artwork, images };
         this.#frames.set(groupId, frame);
       }
-      needsClock ||= !debug && view.snapshot.state === "playing" && view.snapshot.position !== undefined
-        && (lead.settings.showTimes || (lead.settings.showProgress && view.snapshot.track?.duration !== undefined));
+      const { track, state, position } = view.snapshot;
+      needsClock ||= !debug && state === "playing" && position !== undefined && !!track
+        && (lead.settings.showTimes || (lead.settings.showProgress && track.duration !== undefined));
 
       for (const [i, panel] of group.entries()) {
         if (this.#panels.get(panel.id) !== panel || this.#offline.has(panel.device)) continue;

@@ -1,4 +1,6 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, lstat, mkdir, realpath, rm } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath, URL } from "node:url";
 import { promisify } from "node:util";
@@ -13,6 +15,14 @@ const restart = process.argv.includes("--restart");
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
   throw new Error("Build on macOS with an Apple Silicon Node process.");
+}
+if (watch && restart) {
+  const link = join(homedir(), "Library", "Application Support", "com.elgato.StreamDeck", "Plugins", `${uuid}.sdPlugin`);
+  const checkoutPlugin = join(root, `${uuid}.sdPlugin`);
+  const isLink = (await lstat(link).catch(() => undefined))?.isSymbolicLink();
+  if (!isLink || await realpath(link) !== await realpath(checkoutPlugin)) {
+    throw new Error("Link this checkout's plugin with the Stream Deck CLI before using --restart.");
+  }
 }
 
 await rm(new URL("node_modules/", bin), { recursive: true, force: true });

@@ -1,0 +1,25 @@
+# Acceptance tests
+
+## First physical test
+
+Use the [development link](Development.md#development-link) or the [packaged installation](Development.md#packaged-install-and-upgrade). Use the two rightmost dials on a page where dials 3 and 4 can be assigned. Leave dials 1 and 2 and all keys as configured.
+
+1. For an alignment-only test, quit Music if it is running. In the Stream Deck app, select the Stream Deck + and use its dial editor. Verify that **Stream Deck Now Playing** shows two actions.
+2. Assign **Now Playing** to dial 3. Verify that it fills its own 200 × 100 region. Select the action and turn on **Show alignment test**. Expect a standalone gradient, diagonal, centered lettering and a small yellow marker.
+3. Assign **Now Playing Companion** to dial 4 immediately to the right of the primary. Keep pairing enabled and leave both group fields blank. Expect the [400 × 100 alignment pattern](../previews/alignment-dual.png) spanning dials 3 and 4. Check whether the diagonal, rectangle, ellipse, gradient and lettering align at the center. Record clipping, vertical offset, visible gap and whether one side noticeably updates first. Send a photo of the two regions if convenient.
+4. Rotate each dial in both directions, press and release each dial, then tap and hold each touch region. Expect the marker to move and the label to identify the side and event. On release, the release label replaces the press label. Wait for each event long enough to see it before issuing the next.
+5. Remove the companion from dial 4 or switch to a page that has only the primary. Expect a full standalone graphic on the primary. Restore the companion and expect a paired graphic again. Check that the existing volume and playback dials still work.
+
+## Live Music
+
+1. Start a known catalog track in Music. Turn off **Show alignment test** on the primary. Allow the Music connection if prompted. Record the sender macOS names, and confirm that title, artist and any available album, artwork, elapsed and duration correspond with Music.
+2. Press each dial and tap the companion. Confirm playback toggles once per gesture and progress freezes during pause. Tap the primary from another app to bring Music forward. Rotate the primary both directions. A quick burst should skip once. Rotate the companion two ticks clockwise and then one tick counterclockwise. Expect about +10 seconds and then −5 seconds on a seekable track with the default step.
+3. Try locally imported music, downloaded subscription content, a catalog track outside the library, a playlist, and a live station where available. From a real Terminal session, run `npm run diagnose` on each type and record field availability separately from the plugin results. A live station with no known duration should have no progress bar. A missing cover should be replaced as soon as the next known track arrives.
+4. Switch pages and profiles, reconnect the deck, sleep and wake the Mac, then quit and reopen Music. Confirm recovery and that the old track or artwork does not persist. Restart Stream Deck when convenient and check action assignments.
+5. If desired, deny the test sender's Music permission during a controlled test, check **Permission Required**, then restore its Music switch under Automation. Keep existing unrelated Automation settings as configured.
+6. In Activity Monitor, sample the plugin Node process and its short-lived `osascript` children for at least 30 seconds while playing, paused and with both actions hidden. Record CPU and memory separately from Stream Deck and Music.
+7. Install the local package through Stream Deck. For the upgrade test, install a newer version of the same UUID and verify that the two assigned actions and their per-action settings persist.
+
+## Automated coverage
+
+`npm test` exercises parsing, capability gates, clock math, cache behavior, cancellation, command reconciliation, dial bursts, seek accumulation, grouping, Unicode and exact image crops. `npm run test:integration` uses the extracted installer with a synthetic AppleScript fixture and the Stream Deck host protocol. The physical tests above verify the actual app, TCC sender, optical alignment and real Music content.

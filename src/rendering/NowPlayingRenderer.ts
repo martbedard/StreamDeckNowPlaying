@@ -1,7 +1,9 @@
-import { createCanvas, type Canvas, type SKRSContext2D } from "@napi-rs/canvas";
+import { createCanvas, setTextRenderer, type Canvas, type SKRSContext2D } from "@napi-rs/canvas";
 import { progressAt, type PlaybackSnapshot } from "../providers/MediaProvider.ts";
 import type { PlaybackView } from "../services/PlaybackStateService.ts";
 import type { Settings } from "../services/SettingsService.ts";
+
+setTextRenderer("system");
 
 export const panelWidth = 200;
 export const panelHeight = 100;
@@ -212,7 +214,7 @@ export function displayKey(view: PlaybackView, settings: Settings, now: number):
   const duration = snapshot.track?.duration;
   return JSON.stringify([
     snapshot.state, snapshot.issue, snapshot.track, settings.showAlbum, settings.showProgress, settings.showTimes, settings.adaptive,
-    position !== undefined && settings.showTimes ? Math.floor(position) : null,
+    snapshot.track && position !== undefined && settings.showTimes ? Math.floor(position) : null,
     duration && position !== undefined && settings.showProgress ? Math.round(position / duration * 280) : null,
     duration && position !== undefined && settings.showProgress ? Math.round(position / duration * 114) : null,
   ]);

@@ -64,5 +64,11 @@ streamDeck.actions.registerAction(new PrimaryPanel());
 streamDeck.actions.registerAction(new CompanionPanel());
 streamDeck.devices.onDeviceDidConnect(({ device }) => display.deviceConnected(device.id, true));
 streamDeck.devices.onDeviceDidDisconnect(({ device }) => display.deviceConnected(device.id, false));
-streamDeck.system.onSystemDidWakeUp(() => display.wake());
+streamDeck.system.onSystemDidWakeUp(() => display.refresh());
+streamDeck.system.onApplicationDidLaunch(({ application }) => {
+  if (application === "com.apple.Music") display.refresh();
+});
+streamDeck.system.onApplicationDidTerminate(({ application }) => {
+  if (application === "com.apple.Music") display.refresh();
+});
 await streamDeck.connect();
