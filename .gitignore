@@ -1,0 +1,12 @@
+node_modules/
+*.sdPlugin/bin/
+dist/
+coverage/
+.DS_Store
+.env*
+*.log
+.cache/
+*.streamDeckPlugin
+artwork-local/
+*.diagnostic.json
+*.tsbuildinfo

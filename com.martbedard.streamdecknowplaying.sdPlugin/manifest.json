@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.martbedard.streamdecknowplaying",
+  "Name": "Stream Deck Now Playing",
+  "Author": "martbedard",
+  "Description": "Apple Music artwork, playback and controls for Stream Deck +.",
+  "Category": "Stream Deck Now Playing",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.mjs",
+  "Version": "0.1.0.0",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "7.1" },
+  "OS": [{ "Platform": "mac", "MinimumVersion": "13" }],
+  "Nodejs": { "Version": "24" },
+  "Actions": [
+    {
+      "UUID": "com.martbedard.streamdecknowplaying.primary",
+      "Name": "Now Playing",
+      "Icon": "imgs/primary",
+      "Tooltip": "Show Apple Music. Add the companion on the dial to its right.",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "layouts/panel.json",
+        "TriggerDescription": {
+          "Rotate": "Previous / next track",
+          "Push": "Play / pause",
+          "Touch": "Open Apple Music"
+        }
+      },
+      "States": [{ "Image": "imgs/primary-state", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.martbedard.streamdecknowplaying.companion",
+      "Name": "Now Playing Companion",
+      "Icon": "imgs/companion",
+      "Tooltip": "Extend Now Playing when placed on the dial directly to its right.",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "layouts/panel.json",
+        "TriggerDescription": {
+          "Rotate": "Seek backward / forward",
+          "Push": "Play / pause",
+          "Touch": "Play / pause"
+        }
+      },
+      "States": [{ "Image": "imgs/companion-state", "ShowTitle": false }]
+    }
+  ]
+}

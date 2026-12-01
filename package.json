@@ -1,0 +1,31 @@
+{
+  "name": "stream-deck-now-playing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/PreviewDisplay.ts",
+    "diagnose": "node scripts/DiagnoseAppleMusic.ts",
+    "validate": "streamdeck validate --no-update-check com.martbedard.streamdecknowplaying.sdPlugin",
+    "package": "npm run build && mkdir -p dist && streamdeck pack --no-update-check --force --output dist com.martbedard.streamdecknowplaying.sdPlugin"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.6",
+    "@napi-rs/canvas": "1.2.1"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.6",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

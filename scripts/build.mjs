@@ -1,0 +1,58 @@
+import { cp, mkdir, rm } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { build, context } from "esbuild";
+
+const uuid = "com.martbedard.streamdecknowplaying";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const bin = new URL(`../${uuid}.sdPlugin/bin/`, import.meta.url);
+const bundled = new URL("node_modules/@napi-rs/", bin);
+const watch = process.argv.includes("--watch");
+const restart = process.argv.includes("--restart");
+
+if (process.platform !== "darwin" || process.arch !== "arm64") {
+  throw new Error("Build on macOS with an Apple Silicon Node process.");
+}
+
+await rm(new URL("node_modules/", bin), { recursive: true, force: true });
+await mkdir(bundled, { recursive: true });
+for (const name of ["canvas", "canvas-darwin-arm64"]) {
+  const target = new URL(`${name}/`, bundled);
+  await cp(new URL(`../node_modules/@napi-rs/${name}/`, import.meta.url), target, { recursive: true });
+}
+// Keep the SDK license with its bundled JavaScript.
+await cp(new URL("../node_modules/@elgato/streamdeck/LICENSE", import.meta.url), new URL("ELGATO-SDK-LICENSE", bin));
+
+const options = {
+  absWorkingDir: root,
+  entryPoints: ["src/plugin.ts"],
+  outfile: fileURLToPath(new URL("plugin.mjs", bin)),
+  bundle: true,
+  platform: "node",
+  target: "node24",
+  format: "esm",
+  external: ["@napi-rs/canvas"],
+  banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' },
+  logLevel: "info",
+  plugins: watch && restart ? [{
+    name: "restart-linked-plugin",
+    setup(build) {
+      build.onEnd(async (result) => {
+        if (result.errors.length) return;
+        try {
+          await promisify(execFile)("streamdeck", ["restart", uuid], { cwd: root, timeout: 10000 });
+        } catch {
+          console.error("Could not restart Stream Deck Now Playing. Check the development link.");
+        }
+      });
+    },
+  }] : [],
+};
+
+if (watch) {
+  const watcher = await context(options);
+  await watcher.watch();
+} else {
+  await build(options);
+}
