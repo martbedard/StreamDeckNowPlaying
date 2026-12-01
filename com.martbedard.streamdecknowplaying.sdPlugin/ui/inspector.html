@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Now Playing settings</title>
+  <style>
+    :root { color-scheme: dark; font: 13px system-ui, sans-serif; }
+    body { margin: 0; padding: 10px 12px; background: #2d2d2d; color: #eee; }
+    fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 7px 0; min-height: 23px; }
+    input[type="text"], select { width: 132px; }
+    p { margin: 6px 0 11px; color: #c0c0c0; line-height: 1.4; }
+    [hidden] { display: none; }
+  </style>
+  <script src="inspector.js" defer></script>
+</head>
+<body>
+  <fieldset disabled>
+    <label>Pair with adjacent dial <input name="pairing" type="checkbox" checked></label>
+    <label>Pairing group <input name="group" type="text" maxlength="24" pattern="[a-zA-Z0-9_\-]*" autocomplete="off" placeholder="Automatic"></label>
+    <p>Optional. Use the same group on both dials. Letters, numbers, hyphens and underscores.</p>
+    <div id="primary">
+      <label>Show album <input name="showAlbum" type="checkbox" checked></label>
+      <label>Show progress bar <input name="showProgress" type="checkbox" checked></label>
+      <label>Show elapsed and total time <input name="showTimes" type="checkbox" checked></label>
+      <label>Tint background from artwork <input name="adaptive" type="checkbox"></label>
+      <label>Show alignment test <input name="seamTest" type="checkbox"></label>
+    </div>
+    <div id="companion" hidden>
+      <label>Seek per tick
+        <select name="seekStep">
+          <option value="2">2 seconds</option>
+          <option value="5" selected>5 seconds</option>
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+        </select>
+      </label>
+      <p>While paired, the primary dial controls the display. These display options apply when this dial is on its own.</p>
+      <label>Show album <input name="showAlbum" type="checkbox" checked></label>
+      <label>Show progress bar <input name="showProgress" type="checkbox" checked></label>
+      <label>Show elapsed and total time <input name="showTimes" type="checkbox" checked></label>
+      <label>Tint background from artwork <input name="adaptive" type="checkbox"></label>
+    </div>
+  </fieldset>
+</body>
+</html>

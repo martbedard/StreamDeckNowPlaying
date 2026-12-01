@@ -1,6 +1,6 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 import { promisify } from "node:util";
 import { build, context } from "esbuild";
 
@@ -22,7 +22,9 @@ for (const name of ["canvas", "canvas-darwin-arm64"]) {
   await cp(new URL(`../node_modules/@napi-rs/${name}/`, import.meta.url), target, { recursive: true });
 }
 // Keep the SDK license with its bundled JavaScript.
-await cp(new URL("../node_modules/@elgato/streamdeck/LICENSE", import.meta.url), new URL("ELGATO-SDK-LICENSE", bin));
+for (const name of ["@elgato/streamdeck", "@elgato/utils", "@streamdeck/core", "ws"]) {
+  await cp(new URL(`../node_modules/${name}/LICENSE`, import.meta.url), new URL(`LICENSE-${name.split("/").at(-1)}.txt`, bin));
+}
 
 const options = {
   absWorkingDir: root,
