@@ -65,7 +65,7 @@ end run
   const deviceInfo = { id: "device-1", type: 7, name: "Simulated Stream Deck +", size: { rows: 2, columns: 4 } };
   const info = {
     application: { version: "7.6.1", platform: "mac", platformVersion: "27.2", language: "en", font: "Avenir Next" },
-    plugin: { uuid, version: "0.1.0.0" }, devices: [deviceInfo], colors: {}, devicePixelRatio: 2,
+    plugin: { uuid, version: manifest.Version }, devices: [deviceInfo], colors: {}, devicePixelRatio: 2,
   };
   const child = spawn(process.execPath, [
     manifest.CodePath, "-port", String(address.port), "-pluginUUID", registration,
@@ -132,6 +132,12 @@ end run
   send("didReceiveSettings", "left", { settings: { seamTest: false } });
   await waitFor(() => messages.slice(liveStart).filter(message => message.context === "left" && message.event === "setFeedback").length >= 2, "Packaged AppleScript runner and artwork");
   assert.ok(messages.slice(liveStart).some(message => message.context === "right-after-page" && message.event === "setFeedback"));
+
+  const afterSettings = messages.length;
+  send("didReceiveSettings", "left", { settings: { seamTest: true } });
+  const [leftAlignment, rightAlignment] = imagePair(0, "");
+  await waitFor(() => feedback("left", leftAlignment!, afterSettings)
+    && feedback("right-after-page", rightAlignment!, afterSettings), "Turning on alignment in settings redraws both dials");
 
   send("willDisappear", "left");
   send("willDisappear", "right-after-page");

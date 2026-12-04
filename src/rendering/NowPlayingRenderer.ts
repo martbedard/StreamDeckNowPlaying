@@ -9,7 +9,7 @@ export const panelWidth = 200;
 export const panelHeight = 100;
 const fontFamily = '"Avenir Next", "Helvetica Neue", sans-serif';
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-const tones = new WeakMap<Canvas, string>();
+const tones = new WeakMap<Canvas, readonly [string, string]>();
 
 export function fitText(context: SKRSContext2D, value: string, limit: number): string {
   const clean = value.replace(/\s+/gu, " ").trim();
@@ -63,7 +63,7 @@ function artworkTile(ctx: SKRSContext2D, image: Canvas | undefined, x: number, y
   ctx.restore();
 }
 
-function artworkShade(image: Canvas): string {
+function artworkTones(image: Canvas): readonly [string, string] {
   const cached = tones.get(image);
   if (cached) return cached;
   const sample = createCanvas(4, 4);
@@ -73,11 +73,12 @@ function artworkShade(image: Canvas): string {
   const channels = [0, 1, 2].map(channel => {
     let sum = 0;
     for (let i = channel; i < rgba.length; i += 4) sum += (rgba[i] ?? 0) * ((rgba[i - channel + 3] ?? 0) / 255);
-    return Math.round(15 + 0.16 * sum / 16);
+    return sum / 16;
   });
-  const color = `rgb(${channels.join(",")})`;
-  tones.set(image, color);
-  return color;
+  const tint = (base: number, strength: number) => `rgb(${channels.map(channel => Math.round(base + strength * channel)).join(",")})`;
+  const colors = [tint(17, 0.26), tint(12, 0.14)] as const;
+  tones.set(image, colors);
+  return colors;
 }
 
 function status(snapshot: PlaybackSnapshot): { title: string; short: [string, string?]; hint: string } {
@@ -99,8 +100,9 @@ export function renderDisplay(view: PlaybackView, settings: Settings, paired: bo
   const canvas = createCanvas(width, panelHeight);
   const ctx = canvas.getContext("2d");
   const background = ctx.createLinearGradient(0, 0, width, panelHeight);
-  background.addColorStop(0, view.artwork && settings.adaptive ? artworkShade(view.artwork) : "#202934");
-  background.addColorStop(1, "#10151d");
+  const [start, finish] = view.artwork && settings.adaptive ? artworkTones(view.artwork) : ["#202934", "#10151d"];
+  background.addColorStop(0, start);
+  background.addColorStop(1, finish);
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, panelHeight);
 
@@ -127,13 +129,14 @@ export function renderDisplay(view: PlaybackView, settings: Settings, paired: bo
   }
 
   const paused = snapshot.state === "paused";
-  const pauseWidth = paused ? (paired ? 50 : 13) : 0;
+  const pauseWidth = paused ? (paired ? 84 : 16) : 0;
   drawText(ctx, track.title ?? "Unknown Track", x, 30, span - pauseWidth, { size: paired ? 23 : 15, weight: 700, color: "#f4f7fa" });
   if (paused) {
     ctx.fillStyle = "#ebc880";
-    ctx.fillRect(end - (paired ? 47 : 8), paired ? 19 : 20, 2, 9);
-    ctx.fillRect(end - (paired ? 43 : 4), paired ? 19 : 20, 2, 9);
-    if (paired) drawText(ctx, "Paused", end - 36, 27, 36, { size: 10, weight: 600, color: "#ebc880" });
+    const iconX = end - (paired ? 78 : 12);
+    ctx.fillRect(iconX, paired ? 17 : 19, 3, paired ? 14 : 12);
+    ctx.fillRect(iconX + 6, paired ? 17 : 19, 3, paired ? 14 : 12);
+    if (paired) drawText(ctx, "Paused", end - 63, 30, 63, { size: 17, weight: 700, color: "#ebc880" });
   }
   const album = settings.showAlbum ? track.album : undefined;
   if (track.artist) drawText(ctx, track.artist, x, 50, span, { size: paired ? 15 : 12, weight: 600, color: "#cae4e2" });

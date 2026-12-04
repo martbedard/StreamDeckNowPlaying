@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — settings and display readability
+
+- Fixed settings saves in the Stream Deck inspector, including alignment mode, artwork tint and the seek increment.
+- Increased the size and weight of the paired **Paused** indicator and made artwork tint visible across both dial regions.
+
 ## 0.1.0 — local proof of concept
 
 - Added two encoder actions with independent or paired artwork and playback details, a dark theme, and an alignment test.

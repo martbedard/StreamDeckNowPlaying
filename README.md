@@ -4,7 +4,7 @@ An Apple Music display and controller for Stream Deck + on Apple Silicon. Use on
 
 ![Synthetic dual-dial preview showing artwork, Éclats de lumière, artist, album and progress](previews/dual.png)
 
-## Install the local 0.1.0 build
+## Install the local 0.1.1 build
 
 Use Stream Deck 7.1 or newer and macOS 13.5 or newer on Apple Silicon. These are dependency minimums. See [Project status](docs/ProjectStatus.md) for the tested environment and open device checks.
 

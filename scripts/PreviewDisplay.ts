@@ -42,6 +42,7 @@ const playing: PlaybackSnapshot = { state: "playing", track, position: 102, capt
 const cases: Record<string, PlaybackSnapshot> = {
   playing,
   paused: { ...playing, state: "paused" },
+  "artwork tint": playing,
   unicode: { ...playing, track: { ...track, title: "東京の夜 🌙 · Über den Wolken und weiter bis zum Horizont", artist: "Zoë, Sōra & Émile", album: "Le temps des constellations et des longues nuits d’hiver" } },
   "no-artwork": { ...playing, track: { ...track, id: "another", title: "After the Rain", album: undefined } },
   "unknown-duration": { ...playing, track: { title: "Midnight Broadcast", artist: "Studio 4" } },
@@ -69,8 +70,9 @@ for (const [index, name] of Object.keys(cases).entries()) {
   const snapshot = await mock.read(signal);
   const data = snapshot.track?.id ? await mock.readArtwork(snapshot.track.id, signal) : undefined;
   const artwork = data ? await decodeArtwork(data) : undefined;
-  const paired = renderDisplay({ snapshot, artwork }, settings, true, now);
-  const single = renderDisplay({ snapshot, artwork }, settings, false, now);
+  const displaySettings = name === "artwork tint" ? { ...settings, adaptive: true } : settings;
+  const paired = renderDisplay({ snapshot, artwork }, displaySettings, true, now);
+  const single = renderDisplay({ snapshot, artwork }, displaySettings, false, now);
   const y = 10 + index * 110;
   board.drawImage(paired, 10, y);
   board.drawImage(single, 420, y);

@@ -2,6 +2,8 @@
 
 ## First physical test
 
+On December 4, the owner confirmed both actions were listed in the Dials tab, the plugin appeared on the physical strip and the Music paused state was displayed. The center seam, the full gesture test and the media-source matrix remain open.
+
 Use the [development link](Development.md#development-link) or the [packaged installation](Development.md#packaged-install-and-upgrade). Use the two rightmost dials on a page where dials 3 and 4 can be assigned. Leave dials 1 and 2 and all keys as configured.
 
 1. For an alignment-only test, quit Music if it is running. In the Stream Deck app, select the Stream Deck + and open the **Dials** tab at the top right. Search for **Now Playing**. Verify that the **Stream Deck Now Playing** category shows both actions. [Elgato dial setup](https://help.elgato.com/hc/en-us/articles/10715833118989-Elgato-Stream-Deck-Dials-Introduction)
@@ -23,3 +25,7 @@ Use the [development link](Development.md#development-link) or the [packaged ins
 ## Automated coverage
 
 `npm test` exercises parsing, capability gates, clock math, cache behavior, cancellation, command reconciliation, dial bursts, seek accumulation, grouping, Unicode and exact image crops. `npm run test:integration` uses the extracted installer with a synthetic AppleScript fixture and the Stream Deck host protocol. The physical tests above verify the actual app, TCC sender, optical alignment and real Music content.
+
+## Settings regression on device
+
+With 0.1.1 installed or linked, toggle **Show alignment test** on dial 3 and expect both paired regions to redraw. Turn it off and try **Tint background from artwork** on dial 3 while Music shows a colored cover. Pause Music to check the enlarged upper-right label. On dial 4, set **Seek per tick** to 15 seconds, switch away and back, and check the saved selection and the actual seek distance on a supported track.

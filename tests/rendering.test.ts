@@ -84,3 +84,25 @@ test("bounds and expires artwork cache entries and handles undecodable bytes", a
   assert.deepEqual(cache.lookup("12", 4), { image: undefined, expires: 5 });
   assert.equal(cache.lookup("12", 5), undefined);
 });
+
+test("artwork tint remains visible across both dial regions and falls back without a cover", () => {
+  const artwork = createCanvas(20, 20);
+  const ctx = artwork.getContext("2d");
+  ctx.fillStyle = "#f25018";
+  ctx.fillRect(0, 0, 20, 20);
+  const snapshot = parseMusicSnapshot('{"state":"playing","title":"Test"}', 0);
+  const normal = readSettings({});
+  const tinted = readSettings({ adaptive: true });
+  const view = { snapshot, artwork };
+  const defaultDisplay = renderDisplay(view, normal, true, 0);
+  const tintedDisplay = renderDisplay(view, tinted, true, 0);
+  for (const x of [110, 360]) {
+    const [red, , blue] = tintedDisplay.getContext("2d").getImageData(x, 5, 1, 1).data;
+    const [defaultRed] = defaultDisplay.getContext("2d").getImageData(x, 5, 1, 1).data;
+    assert.ok(red! > defaultRed! + 15 && red! > blue! + 15);
+  }
+  assert.deepEqual(
+    renderDisplay({ snapshot }, tinted, true, 0).toBuffer("image/png"),
+    renderDisplay({ snapshot }, normal, true, 0).toBuffer("image/png"),
+  );
+});

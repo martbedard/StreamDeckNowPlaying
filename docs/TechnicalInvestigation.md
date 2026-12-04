@@ -21,6 +21,8 @@ The mock host received the expected PNG payloads from the packaged plugin and dr
 
 **Pending.** Verify screen alignment, margins, clipping, gestures, latency, physical legibility and whether one side can visibly update first. The SDK sends two independently targeted feedback messages. The 400 × 100 composition is coordinated in software.
 
+**Settings follow-up.** In the first device test, Stream Deck logged that it rejected `setSettings` writes from the dial context. The inspector now sends settings with the ID used to register its WebSocket. Incoming `didReceiveSettings` events still match the assigned dial context. The shipped inspector script has regression coverage for both contexts, and the package test checks that enabling alignment redraws both dials. [Property Inspector client implementation](https://github.com/GeekyEggo/sdpi-components/blob/main/src/stream-deck/stream-deck-client.ts)
+
 ## Spike B — Music
 
 **Observed.** `sdef` on the installed Music app lists state, current track, persistent ID, database ID, position, duration, raw artwork, live stream title and transport commands. `osacompile` compiled the bundled script. In the restricted executor, the read-only diagnostic exercised `notRunning` and returned no metadata. Separate app-state checks in the signed-in session found Music and Stream Deck both running. The restricted result therefore exercises a fallback under that environment.

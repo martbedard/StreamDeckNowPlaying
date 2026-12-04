@@ -39,6 +39,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
       return;
     }
     settings[field.name] = field.type === "checkbox" ? field.checked : field.name === "seekStep" ? Number(field.value) : field.value.trim();
-    socket.send(JSON.stringify({ action, context, event: "setSettings", payload: settings }));
+    // Inspector commands use the socket's registration ID. Incoming settings use the dial's context.
+    socket.send(JSON.stringify({ action, context: uuid, event: "setSettings", payload: settings }));
   });
 };
