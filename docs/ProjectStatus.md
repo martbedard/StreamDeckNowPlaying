@@ -2,7 +2,7 @@
 
 **0.1.2 local build · December 4, 2026**
 
-The source, tests, previews and documentation are on `codex/stream-deck-now-playing`. The official Elgato package lives in `dist/`. The expected GitHub origin is public and empty. All work stayed local.
+The GitHub repository contains the source, tests, synthetic previews and documentation. Build the installer from source with `npm run package`. The generated package lives in `dist/`.
 
 | Milestone | Status |
 |---|---|
@@ -11,7 +11,7 @@ The source, tests, previews and documentation are on `codex/stream-deck-now-play
 | M2 — Display | Paired and standalone display, mock and Music providers, artwork and missing-data states implemented. The owner observed the Music paused state on the physical display. Per-source metadata and artwork checks remain open. |
 | M3 — Controls | Default transport, artwork/progress timing, seek and interaction handling implemented. Tested with fixtures. Music command behavior on device remains open. |
 | M4 — Visual polish | Dark views, optional art tint, CoreText typography, grapheme-safe truncation and synthetic previews generated. Physical typography and the center seam remain open. |
-| M5 — Settings and reliability | Property Inspector, validation, bounded work, simulated page/reconnect and privacy-safe diagnostics implemented. GitHub Actions is configured, with its first remote run pending publication. |
+| M5 — Settings and reliability | Property Inspector, validation, bounded work, simulated page/reconnect and privacy-safe diagnostics implemented. The macOS GitHub Actions workflow runs on pushes to `main` and pull requests. |
 | M6 — Distribution | Official local package validated. First packaged install, upgrade, signing evaluation and owner acceptance remain open. |
 | M7 — Future | Additional macOS players and public distribution are deferred. |
 

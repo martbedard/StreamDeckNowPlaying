@@ -9,7 +9,7 @@
 | Development runtime | Host Node 25.8.2 and npm 11.11.1. Verification used a separate ARM64 Node 24.23.0. |
 | Elgato toolchain | SDK 3.0.6, CLI 1.10.6 and manifest SDKVersion 2 |
 | Manifest floors | Stream Deck 7.1 and macOS 13.5. The tested Node 24 binary reports macOS 13.5 under `otool`. The bundled renderer reports macOS 11.0 and is ARM64. |
-| Repository | GitHub connector confirmed public visibility. A read-only Git request reached origin and returned no HEAD for the empty repository. The local checkpoint branch is `codex/stream-deck-now-playing`. |
+| Repository | The GitHub repository was public and empty during the initial investigation. Local checkpoints preceded the first source publication. |
 
 [Elgato setup and prerequisites](https://docs.elgato.com/streamdeck/sdk/introduction/getting-started/) · [Node.js 24 platform minimums](https://github.com/nodejs/node/blob/v24.x/BUILDING.md#platform-list)
 

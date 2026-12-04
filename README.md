@@ -1,16 +1,38 @@
 # Stream Deck Now Playing
 
-An Apple Music display and controller for Stream Deck + on Apple Silicon. Use one dial for a compact display, or put the companion on the adjacent dial for artwork, track details and playback progress across two regions.
+Show Apple Music artwork, track details and playback progress on a Stream Deck +. Use one dial for a compact display or two adjacent dials for a continuous display. Both dials can control playback.
 
 ![Synthetic dual-dial preview showing artwork, Éclats de lumière, artist, album and progress](previews/dual.png)
 
-## Install the local 0.1.2 build
+## Requirements
 
-Use Stream Deck 7.1 or newer and macOS 13.5 or newer on Apple Silicon. These are dependency minimums. See [Project status](docs/ProjectStatus.md) for the tested environment and open device checks.
+- An Apple Silicon Mac running macOS 13.5 or later
+- A Stream Deck + and the Stream Deck app 7.1 or later
+- Node.js 24 and npm to build the installer
 
-1. Open the `.streamDeckPlugin` file with Stream Deck and confirm installation. If using a development link, follow [Development](docs/Development.md).
-2. In the **Stream Deck Now Playing** category, drag **Now Playing** to dial 3 and **Now Playing Companion** to dial 4. Leave the other controls as assigned. Either action also displays on its own.
-3. Start playing a track in Music. If macOS asks to let the Stream Deck process control Music, allow that connection. See [Automation troubleshooting](docs/Troubleshooting.md).
+These are the minimum requirements. See the [project status](docs/ProjectStatus.md) for the versions tested and the remaining device checks.
+
+## Build and install
+
+Use an ARM64 installation of Node.js 24 in Terminal, then run the following commands.
+
+```sh
+git clone https://github.com/martbedard/StreamDeckNowPlaying.git
+cd StreamDeckNowPlaying
+npm ci
+npm run package
+open dist/com.martbedard.streamdecknowplaying.streamDeckPlugin
+```
+
+Confirm installation in the Stream Deck app. If you already linked a development build, follow the [packaged install and upgrade instructions](docs/Development.md#packaged-install-and-upgrade).
+
+## Set up the dials
+
+1. In the Stream Deck app, select your Stream Deck + and open the **Dials** tab.
+2. Under **Stream Deck Now Playing**, drag **Now Playing** to dial 3 and **Now Playing Companion** to dial 4. For a compact display, assign either action to a single dial.
+3. Start playing a track in Music. Allow the Music connection if macOS asks for Automation access. If the display shows **Permission Required**, check the [Automation troubleshooting steps](docs/Troubleshooting.md).
+
+## Controls and settings
 
 | Action | Rotate clockwise / counterclockwise | Press | Tap |
 |---|---|---|---|
@@ -19,6 +41,10 @@ Use Stream Deck 7.1 or newer and macOS 13.5 or newer on Apple Silicon. These are
 
 Seek defaults to five seconds per tick. The primary action's Property Inspector controls the paired display, including album, progress, times, artwork tint and the alignment test. Edit the companion's seek increment in its inspector.
 
-Track data and available artwork come directly from Music. The plugin uses local Automation, keeps a bounded in-memory artwork cache and collects no listening history. Music content availability depends on the track and Music's scripting support.
+Track data and available artwork come directly from Music over macOS Automation. The plugin keeps a small artwork cache in memory and collects no listening history. Available details, artwork and seeking depend on the track.
 
-[Morning review](docs/MorningReview.md) · [Build and install](docs/Development.md) · [Acceptance tests](docs/Testing.md) · [All synthetic previews](previews/gallery.png)
+## Development
+
+See the [development guide](docs/Development.md) for linking a local build, running tests and packaging updates. The [architecture](docs/Architecture.md) explains how the Music provider, renderer and Stream Deck SDK fit together. The [testing guide](docs/Testing.md) covers the physical acceptance checks.
+
+[Changelog](CHANGELOG.md) · [Synthetic preview gallery](previews/gallery.png)

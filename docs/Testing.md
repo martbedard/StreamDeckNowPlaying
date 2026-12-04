@@ -26,6 +26,8 @@ Use the [development link](Development.md#development-link) or the [packaged ins
 
 `npm test` exercises parsing, capability gates, clock math, cache behavior, cancellation, command reconciliation, dial bursts, seek accumulation, grouping, Unicode and exact image crops. `npm run test:integration` uses the extracted installer with a synthetic AppleScript fixture and the Stream Deck host protocol. The physical tests above verify the actual app, TCC sender, optical alignment and real Music content.
 
+Before the first source publication on December 4, 2026, a clean dependency install on ARM64 Node 24.23.0 passed typechecking, lint, 23 unit tests, AppleScript compilation, the build, manifest validation, preview generation, packaging, archive integrity and two packaged integration tests. Physical installation and upgrade remain open.
+
 ## Settings regression on device
 
 With 0.1.1 or later installed or linked, toggle **Show alignment test** on dial 3 and expect both paired regions to redraw. Turn it off and try **Tint background from artwork** on dial 3 while Music shows a colored cover. On dial 4, set **Seek per tick** to 15 seconds, switch away and back, and check the saved selection and the actual seek distance on a supported track.
