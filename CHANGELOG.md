@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — consistent touch controls
+
+- Tapping either dial’s touch region brings Apple Music forward.
+- The upper-right pause symbol uses larger bars that blink slowly while paused.
+
 ## 0.1.1 — settings and display readability
 
 - Fixed settings saves in the Stream Deck inspector, including alignment mode, artwork tint and the seek increment.

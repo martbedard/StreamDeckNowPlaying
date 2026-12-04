@@ -28,6 +28,8 @@ interface VisiblePanel extends Panel {
 }
 
 type Group<T> = [T] | [T, T];
+const pauseOnMs = 1100;
+const pauseCycleMs = 1800;
 
 export function groupPanels<T extends Panel>(panels: Iterable<T>): Group<T>[] {
   const bySlot = new Map<string, T[]>();
@@ -68,7 +70,8 @@ export class DisplayCoordinator {
   readonly #report: (event: string) => void;
   #groups: Group<VisiblePanel>[] = [];
   #topologyTimer?: ReturnType<typeof setTimeout>;
-  #clockTimer?: ReturnType<typeof setTimeout>;
+  #displayTimer?: ReturnType<typeof setTimeout>;
+  #pausedAt?: number;
   #dirty = false;
   #drawing = false;
 
@@ -137,7 +140,7 @@ export class DisplayCoordinator {
     if (kind === "down") {
       void this.#command(panel, { kind: "toggle" });
     } else if (kind === "touch" && !held) {
-      void this.#command(panel, { kind: panel.role === "primary" ? "open" : "toggle" });
+      void this.#command(panel, { kind: "open" });
     } else if (kind === "rotate" && !held && Number.isSafeInteger(ticks) && ticks !== 0) {
       if (panel.role === "primary") {
         const now = performance.now();
@@ -196,7 +199,8 @@ export class DisplayCoordinator {
   #topologyChanged(): void {
     clearTimeout(this.#topologyTimer);
     if (!this.#availablePanels().length) {
-      clearTimeout(this.#clockTimer);
+      clearTimeout(this.#displayTimer);
+      this.#pausedAt = undefined;
       this.#groups = [];
       this.#frames.clear();
       this.#playback.setVisible(false);
@@ -230,12 +234,16 @@ export class DisplayCoordinator {
   }
 
   async #draw(): Promise<void> {
-    clearTimeout(this.#clockTimer);
+    clearTimeout(this.#displayTimer);
     const now = performance.now();
     const view = this.#playback.view;
+    const { track, state, position } = view.snapshot;
+    this.#pausedAt = state === "paused" && track ? (this.#pausedAt ?? now) : undefined;
+    const pausePhase = (now - (this.#pausedAt ?? now)) % pauseCycleMs;
+    const pauseVisible = pausePhase < pauseOnMs;
     const liveGroups = new Set<string>();
     const sends: Promise<void>[] = [];
-    let needsClock = false;
+    let nextRefresh = Infinity;
 
     for (const group of this.#groups) {
       const lead = group[0];
@@ -243,18 +251,21 @@ export class DisplayCoordinator {
       const debug = this.#debugSource(lead);
       const groupId = JSON.stringify(group.map(panel => panel.id));
       liveGroups.add(groupId);
-      const key = debug ? JSON.stringify(["seam", debug.phase, debug.event]) : displayKey(view, lead.settings, now);
+      const key = debug ? JSON.stringify(["seam", debug.phase, debug.event]) : displayKey(view, lead.settings, now, pauseVisible);
       const artwork = debug ? undefined : view.artwork;
       let frame = this.#frames.get(groupId);
       if (frame?.key !== key || frame.artwork !== artwork) {
-        const full = debug ? renderSeamTest(pair, debug.phase, debug.event) : renderDisplay(view, lead.settings, pair, now);
+        const full = debug ? renderSeamTest(pair, debug.phase, debug.event) : renderDisplay(view, lead.settings, pair, now, pauseVisible);
         const images = (pair ? splitPanels(full) : [full]).map(canvas => canvas.toDataURL("image/png"));
         frame = { key, artwork, images };
         this.#frames.set(groupId, frame);
       }
-      const { track, state, position } = view.snapshot;
-      needsClock ||= !debug && state === "playing" && position !== undefined && !!track
-        && (lead.settings.showTimes || (lead.settings.showProgress && track.duration !== undefined));
+      if (!debug && this.#pausedAt !== undefined) {
+        nextRefresh = (pauseVisible ? pauseOnMs : pauseCycleMs) - pausePhase;
+      } else if (!debug && state === "playing" && position !== undefined && track
+        && (lead.settings.showTimes || (lead.settings.showProgress && track.duration !== undefined))) {
+        nextRefresh = 1000;
+      }
 
       for (const [i, panel] of group.entries()) {
         if (this.#panels.get(panel.id) !== panel || this.#offline.has(panel.device)) continue;
@@ -265,7 +276,7 @@ export class DisplayCoordinator {
     }
 
     for (const key of this.#frames.keys()) if (!liveGroups.has(key)) this.#frames.delete(key);
-    if (needsClock) this.#clockTimer = setTimeout(() => this.#invalidate(), 1000).unref();
+    if (Number.isFinite(nextRefresh)) this.#displayTimer = setTimeout(() => this.#invalidate(), Math.ceil(nextRefresh)).unref();
     await Promise.all(sends);
   }
 }

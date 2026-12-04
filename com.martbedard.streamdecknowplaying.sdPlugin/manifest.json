@@ -8,7 +8,7 @@
   "CategoryIcon": "imgs/category",
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.mjs",
-  "Version": "0.1.1.0",
+  "Version": "0.1.2.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -61,7 +61,7 @@
         "TriggerDescription": {
           "Rotate": "Seek backward / forward",
           "Push": "Play / pause",
-          "Touch": "Play / pause"
+          "Touch": "Open Apple Music"
         }
       },
       "States": [

@@ -199,3 +199,64 @@ test("throttles bursts, accumulates seek ticks, and cancels pending seek on page
     display.disappear("right");
   }
 });
+
+test("short taps on either dial open Music and dial presses still toggle playback", async () => {
+  const current = sample("a", "playing");
+  const commands: string[] = [];
+  let reads = 0;
+  const display = new DisplayCoordinator({
+    id: "test",
+    read: async () => { reads++; return { ...current, capabilities: { ...current.capabilities, artwork: false } }; },
+    readArtwork: async () => undefined,
+    command: async command => { commands.push(command.kind); return "ok"; },
+  }, () => {});
+  for (const [id, role, column] of [["left", "primary", 2], ["right", "companion", 3]] as const) {
+    display.appear({ id, role, column, row: 0, device: "a", settings: {}, send: async () => {}, alert: async () => {} });
+  }
+  try {
+    await waitFor(() => reads > 0);
+    display.dial("left", "touch");
+    display.dial("right", "touch", 0, true);
+    display.dial("right", "touch");
+    display.dial("left", "down");
+    display.dial("right", "down");
+    await waitFor(() => commands.length >= 4);
+    assert.deepEqual(commands, ["open", "open", "toggle", "toggle"]);
+  } finally {
+    display.disappear("left");
+    display.disappear("right");
+  }
+});
+
+test("the paired pause symbol blinks on the right panel and stops after the actions disappear", async () => {
+  const current = sample("a");
+  const left: string[] = [];
+  const right: string[] = [];
+  let reads = 0;
+  const display = new DisplayCoordinator({
+    id: "test",
+    read: async () => { reads++; return { ...current, capabilities: { ...current.capabilities, artwork: false } }; },
+    readArtwork: async () => undefined,
+    command: async () => "ok",
+  }, () => {});
+  for (const [id, role, column, messages] of [["left", "primary", 2, left], ["right", "companion", 3, right]] as const) {
+    display.appear({ id, role, column, row: 0, device: "a", settings: {}, send: async image => { messages.push(image); }, alert: async () => {} });
+  }
+  try {
+    await waitFor(() => left.length > 0 && right.length > 0 && reads > 0);
+    const initialLeft = left.length;
+    const initialRight = right.length;
+    const litFrame = right.at(-1);
+    await waitFor(() => right.length > initialRight);
+    assert.notEqual(right.at(-1), litFrame);
+    await waitFor(() => right.length > initialRight + 1);
+    assert.equal(right.at(-1), litFrame);
+    assert.equal(left.length, initialLeft);
+  } finally {
+    display.disappear("left");
+    display.disappear("right");
+  }
+  const hidden = right.length;
+  await delay(1150);
+  assert.equal(right.length, hidden);
+});

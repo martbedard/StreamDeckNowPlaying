@@ -4,7 +4,7 @@ An Apple Music display and controller for Stream Deck + on Apple Silicon. Use on
 
 ![Synthetic dual-dial preview showing artwork, Éclats de lumière, artist, album and progress](previews/dual.png)
 
-## Install the local 0.1.1 build
+## Install the local 0.1.2 build
 
 Use Stream Deck 7.1 or newer and macOS 13.5 or newer on Apple Silicon. These are dependency minimums. See [Project status](docs/ProjectStatus.md) for the tested environment and open device checks.
 
@@ -15,7 +15,7 @@ Use Stream Deck 7.1 or newer and macOS 13.5 or newer on Apple Silicon. These are
 | Action | Rotate clockwise / counterclockwise | Press | Tap |
 |---|---|---|---|
 | Now Playing | Next / previous track | Play / pause | Open Apple Music |
-| Now Playing Companion | Seek forward / backward | Play / pause | Play / pause |
+| Now Playing Companion | Seek forward / backward | Play / pause | Open Apple Music |
 
 Seek defaults to five seconds per tick. The primary action's Property Inspector controls the paired display, including album, progress, times, artwork tint and the alignment test. Edit the companion's seek increment in its inspector.
 

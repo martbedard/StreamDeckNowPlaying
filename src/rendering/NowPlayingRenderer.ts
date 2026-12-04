@@ -82,7 +82,7 @@ function artworkTones(image: Canvas): readonly [string, string] {
 }
 
 function status(snapshot: PlaybackSnapshot): { title: string; short: [string, string?]; hint: string } {
-  if (snapshot.issue === "notRunning") return { title: "Apple Music Not Running", short: ["Apple Music", "Not Running"], hint: "Tap Now Playing to open" };
+  if (snapshot.issue === "notRunning") return { title: "Apple Music Not Running", short: ["Apple Music", "Not Running"], hint: "Tap either dial to open Music" };
   if (snapshot.issue === "permission") return { title: "Permission Required", short: ["Permission", "Required"], hint: "Allow Music in Automation" };
   if (snapshot.issue === "timeout" || snapshot.issue === "unavailable") return { title: "Player Unavailable", short: ["Player", "Unavailable"], hint: "Checking Apple Music again" };
   if (snapshot.state === "playing" || snapshot.state === "paused") return { title: "Track Details Unavailable", short: ["Track Details", "Unavailable"], hint: "Apple Music" };
@@ -95,7 +95,7 @@ function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export function renderDisplay(view: PlaybackView, settings: Settings, paired: boolean, now: number): Canvas {
+export function renderDisplay(view: PlaybackView, settings: Settings, paired: boolean, now: number, pauseVisible = true): Canvas {
   const width = paired ? panelWidth * 2 : panelWidth;
   const canvas = createCanvas(width, panelHeight);
   const ctx = canvas.getContext("2d");
@@ -129,14 +129,16 @@ export function renderDisplay(view: PlaybackView, settings: Settings, paired: bo
   }
 
   const paused = snapshot.state === "paused";
-  const pauseWidth = paused ? (paired ? 84 : 16) : 0;
+  const pauseWidth = paused ? (paired ? 32 : 23) : 0;
   drawText(ctx, track.title ?? "Unknown Track", x, 30, span - pauseWidth, { size: paired ? 23 : 15, weight: 700, color: "#f4f7fa" });
-  if (paused) {
+  if (paused && pauseVisible) {
     ctx.fillStyle = "#ebc880";
-    const iconX = end - (paired ? 78 : 12);
-    ctx.fillRect(iconX, paired ? 17 : 19, 3, paired ? 14 : 12);
-    ctx.fillRect(iconX + 6, paired ? 17 : 19, 3, paired ? 14 : 12);
-    if (paired) drawText(ctx, "Paused", end - 63, 30, 63, { size: 17, weight: 700, color: "#ebc880" });
+    const barWidth = paired ? 7 : 5;
+    const gap = paired ? 6 : 5;
+    const top = paired ? 11 : 14;
+    const height = paired ? 24 : 18;
+    ctx.fillRect(end - 2 * barWidth - gap, top, barWidth, height);
+    ctx.fillRect(end - barWidth, top, barWidth, height);
   }
   const album = settings.showAlbum ? track.album : undefined;
   if (track.artist) drawText(ctx, track.artist, x, 50, span, { size: paired ? 15 : 12, weight: 600, color: "#cae4e2" });
@@ -210,13 +212,13 @@ export function splitPanels(composite: Canvas): [Canvas, Canvas] {
   return [left, right];
 }
 
-export function displayKey(view: PlaybackView, settings: Settings, now: number): string {
+export function displayKey(view: PlaybackView, settings: Settings, now: number, pauseVisible = true): string {
   const { snapshot } = view;
   const position = progressAt(snapshot, now);
-  // Only the integer clock and rounded fill can change between identical metadata samples.
   const duration = snapshot.track?.duration;
   return JSON.stringify([
     snapshot.state, snapshot.issue, snapshot.track, settings.showAlbum, settings.showProgress, settings.showTimes, settings.adaptive,
+    snapshot.state === "paused" && snapshot.track ? pauseVisible : null,
     snapshot.track && position !== undefined && settings.showTimes ? Math.floor(position) : null,
     duration && position !== undefined && settings.showProgress ? Math.round(position / duration * 280) : null,
     duration && position !== undefined && settings.showProgress ? Math.round(position / duration * 114) : null,

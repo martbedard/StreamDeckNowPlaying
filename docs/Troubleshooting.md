@@ -4,7 +4,7 @@
 |---|---|
 | No actions in Stream Deck | Confirm the supported OS and software version, then check `streamdeck list`. For a development link, enable developer mode and reopen the app if needed. If Node 24 is being provisioned, let Stream Deck finish. |
 | Blank strip or only one slice | Check that **Now Playing** precedes **Now Playing Companion** on the same device and page. Pairing must be enabled on both and group values must match. Toggle **Show alignment test** in the primary inspector. |
-| Apple Music Not Running | Open Music or tap the primary action. |
+| Apple Music Not Running | Open Music or tap either Now Playing touch region. |
 | Permission Required | In **System Settings → Privacy & Security → Automation**, allow Music under the sender named in the original prompt. The Terminal and Stream Deck paths can have separate permissions. |
 | Player Unavailable | Switch to a regular track in Music and run the diagnostic. The display retries after a backoff. |
 | Correct song but no cover | Music may omit artwork or a stable ID for the current item, or return a format the plugin cannot decode. Check another track and compare with the diagnostic. |

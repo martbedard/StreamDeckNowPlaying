@@ -1,6 +1,6 @@
 # Project status
 
-**0.1.1 local build · December 4, 2026**
+**0.1.2 local build · December 4, 2026**
 
 The source, tests, previews and documentation are on `codex/stream-deck-now-playing`. The official Elgato package lives in `dist/`. The expected GitHub origin is public and empty. All work stayed local.
 
@@ -15,9 +15,9 @@ The source, tests, previews and documentation are on `codex/stream-deck-now-play
 | M6 — Distribution | Official local package validated. First packaged install, upgrade, signing evaluation and owner acceptance remain open. |
 | M7 — Future | Additional macOS players and public distribution are deferred. |
 
-Version 0.1.1 fixes settings writes by using the Property Inspector registration ID. It increases the paired pause label from 10 to 17 pixels and extends the artwork tint across the display. The synthetic inspector and package tests cover settings transport and redrawing both dials. The owner can verify saves on the installed device by toggling alignment and selecting a seek increment, then switching actions and reopening the inspector.
+The owner reported that the 0.1.1 settings fix worked on the device. Version 0.1.2 makes either touch region open Music. It replaces the pause label with larger bars that blink using the standard SDK feedback updates. The blink runs only while a paused track is visible.
 
-Local checks used ARM64 Node 24.23.0 and include 21 deterministic tests, two package integration tests, strict typechecking, lint, official manifest validation and archive integrity. The Stream Deck app log confirms the linked 0.1.1 plugin reloaded and connected after the targeted restart. Physical verification of the updated settings and display is pending.
+Local checks used ARM64 Node 24.23.0 and passed strict typechecking, lint, official manifest validation, 23 unit tests, two package integration tests and archive integrity. The Stream Deck app log confirms the linked 0.1.2 plugin reloaded and connected. Physical verification of the new tap behavior and pause symbol is pending.
 
 Resource sampling during synthetic paired playback measured about 1.8% of one core and 98 MiB RSS for the plugin process. After the actions disappeared it sent no feedback and had no measured CPU activity over the sample. These figures exclude the Music and `osascript` processes. Measure the actual chain during the [physical acceptance checks](Testing.md).
 
