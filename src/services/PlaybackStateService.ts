@@ -20,6 +20,7 @@ const timings: PlaybackTiming = {
   schedule: (run, delay) => setTimeout(run, delay).unref(),
   cancel: timer => clearTimeout(timer),
 };
+const artworkRetryDelay = 10_000;
 
 interface PendingCommand {
   command: PlaybackCommand;
@@ -38,7 +39,6 @@ export class PlaybackStateService {
   #busy = false;
   #readDue = true;
   #nextReadAt = 0;
-  #attemptedArtwork: string | undefined;
   #failures = 0;
   #view: PlaybackView = { snapshot: { state: "unknown", capturedAt: 0, capabilities: { open: true } } };
 
@@ -58,7 +58,6 @@ export class PlaybackStateService {
       this.#session = new AbortController();
       this.#readDue = true;
       this.#failures = 0;
-      this.#attemptedArtwork = undefined;
     } else {
       this.#session?.abort();
       this.#session = undefined;
@@ -140,22 +139,20 @@ export class PlaybackStateService {
       this.#failures = snapshot.state === "unavailable" ? this.#failures + 1 : 0;
       this.#nextReadAt = this.#timing.now() + this.#pollDelay(snapshot);
       const id = snapshot.capabilities.artwork ? snapshot.track?.id : undefined;
-      const previousId = this.#view.snapshot.track?.id;
-      if (previousId !== id) this.#attemptedArtwork = undefined;
       const art = id ? this.#artwork.lookup(id, this.#timing.now()) : undefined;
       this.#setView({ snapshot, artwork: art?.image });
-      if (!id || art || this.#attemptedArtwork === id || this.#pending.length) return;
-      this.#attemptedArtwork = id;
+      if (!id || art || this.#pending.length) return;
+      let image: Canvas | undefined;
       try {
         const buffer = await this.#provider.readArtwork(id, signal);
-        const image = buffer && !signal.aborted ? await decodeArtwork(buffer) : undefined;
-        if (signal.aborted) return;
-        // A missing image is retried only on a later visit, never on every poll.
-        this.#artwork.remember(id, image, image ? Infinity : this.#timing.now() + 30_000);
-        this.#setView({ snapshot, artwork: image });
+        if (buffer && !signal.aborted) image = await decodeArtwork(buffer);
       } catch {
-        // The next track can still supply artwork. Metadata remains authoritative.
+        // Retry failed reads on the same schedule as missing covers.
       }
+      if (signal.aborted) return;
+      // Music can expose the cover after reporting the track. Use the cache to space out retries.
+      this.#artwork.remember(id, image, image ? Infinity : this.#timing.now() + artworkRetryDelay);
+      if (image) this.#setView({ snapshot, artwork: image });
     }
   }
 

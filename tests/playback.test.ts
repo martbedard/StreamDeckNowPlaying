@@ -70,6 +70,40 @@ test("shares artwork across polls, clears it on track change, and stops schedule
   assert.equal(service.view.artwork, undefined);
 });
 
+test("retries missing and failed artwork reads without changing tracks", async () => {
+  const { clock, next } = timing();
+  const art = createCanvas(4, 4).toBuffer("image/png");
+  const current = sample("a");
+  const attempts: number[] = [];
+  const provider: MediaProvider = {
+    id: "test",
+    read: async () => current,
+    readArtwork: async () => {
+      attempts.push(clock.now());
+      if (attempts.length === 1) return;
+      if (attempts.length === 2) throw new Error("Transient artwork failure");
+      return art;
+    },
+    command: async () => "ok",
+  };
+  const service = new PlaybackStateService(provider, () => {}, clock);
+  service.setVisible(true);
+  await setImmediate();
+  assert.equal(service.view.artwork, undefined);
+  while (clock.now() < 17_500) {
+    next();
+    await setImmediate();
+  }
+  assert.deepEqual(attempts, [0, 10_000]);
+  assert.equal(service.view.artwork, undefined);
+  next();
+  await waitFor(() => service.view.artwork !== undefined);
+  next();
+  await setImmediate();
+  assert.deepEqual(attempts, [0, 10_000, 20_000]);
+  service.setVisible(false);
+});
+
 test("aborts hidden work and ignores an artwork completion from a prior visible session", async () => {
   const scheduler = timing();
   const first = Promise.withResolvers<Buffer>();

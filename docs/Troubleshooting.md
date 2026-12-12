@@ -7,7 +7,7 @@
 | Apple Music Not Running | Open Music or tap either Now Playing touch region. |
 | Permission Required | In **System Settings → Privacy & Security → Automation**, allow Music under the sender named in the original prompt. The Terminal and Stream Deck paths can have separate permissions. |
 | Player Unavailable | Switch to a regular track in Music and run the diagnostic. The display retries after a backoff. |
-| Correct song but no cover | Music may omit artwork or a stable ID for the current item, or return a format the plugin cannot decode. Check another track and compare with the diagnostic. |
+| Correct song but no cover | Music can show a streaming cover in its own window while exposing zero artwork entries through Automation. Try playing a track with visible artwork from your Music library. If its cover is also missing, compare using the diagnostic below. |
 | Seek flashes an alert | Check for a duration and try a standard song. Live streams and some Music items may not accept seeking. |
 
 [Apple Automation settings](https://support.apple.com/guide/mac-help/allow-apps-to-control-other-apps-mchl07817563/mac)

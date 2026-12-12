@@ -14,6 +14,8 @@ Use the [development link](Development.md#development-link) or the [packaged ins
 
 ## Live Music
 
+On December 12, the owner reported working playback details and a missing cover on the physical strip. A temporary read-only probe in the linked plugin saw a playing URL track with a usable ID and zero artwork entries. Music returned errors for both artwork properties, and a library lookup by the same ID yielded no readable cover. The standalone diagnostic timed out before the artwork request. The owner saw the cover return after further track changes. If a cover is missing again, leave the same track playing for several polls and record whether the cover arrives without a track change. Unit coverage verifies recovery when a cover becomes available after a missing result and a failed read.
+
 1. Start a known catalog track in Music. Turn off **Show alignment test** on the primary. Allow the Music connection if prompted. Record the sender macOS names, and confirm that title, artist and any available album, artwork, elapsed and duration correspond with Music.
 2. Press each dial. Confirm playback toggles once per press and progress freezes during pause. The upper-right pause bars should blink slowly while the rest of the display stays steady. Resume playback and confirm the bars disappear. From another app, tap each touch region separately and confirm either brings Music forward. Rotate the primary both directions. A quick burst should skip once. Rotate the companion two ticks clockwise and then one tick counterclockwise. Expect about +10 seconds and then −5 seconds on a seekable track with the default step.
 3. Try locally imported music, downloaded subscription content, a catalog track outside the library, a playlist, and a live station where available. From a real Terminal session, run `npm run diagnose` on each type and record field availability separately from the plugin results. A live station with no known duration should have no progress bar. A missing cover should be replaced as soon as the next known track arrives.
@@ -27,6 +29,8 @@ Use the [development link](Development.md#development-link) or the [packaged ins
 `npm test` exercises parsing, capability gates, clock math, cache behavior, cancellation, command reconciliation, dial bursts, seek accumulation, grouping, Unicode and exact image crops. `npm run test:integration` uses the extracted installer with a synthetic AppleScript fixture and the Stream Deck host protocol. The physical tests above verify the actual app, TCC sender, optical alignment and real Music content.
 
 Before the first source publication on December 4, 2026, a clean dependency install on ARM64 Node 24.23.0 passed typechecking, lint, 23 unit tests, AppleScript compilation, the build, manifest validation, preview generation, packaging, archive integrity and two packaged integration tests. Physical installation and upgrade remain open.
+
+On December 12, the artwork retry build passed a clean dependency install, typechecking, lint, 24 unit tests, the build, manifest validation, synthetic preview generation, packaging, archive integrity and two simulated packaged integration tests on ARM64 Node 24.22.1. The Stream Deck app log confirmed that the linked plugin reloaded and connected. The owner confirmed the intermittent cover loss happened at a track change. Physical confirmation of recovery on the same track with the new build is pending.
 
 ## Settings regression on device
 
