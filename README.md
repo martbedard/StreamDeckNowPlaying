@@ -4,6 +4,12 @@ Show Apple Music artwork, track details and playback progress on a Stream Deck +
 
 ![Synthetic dual-dial preview showing artwork, Éclats de lumière, artist, album and progress](previews/dual.png)
 
+## Project profile
+
+- **Platforms:** macOS (Stream Deck +)
+- **Languages:** TypeScript, AppleScript, JavaScript, HTML
+- **AI provider:** Codex
+
 ## Requirements
 
 - An Apple Silicon Mac running macOS 13.5 or later
